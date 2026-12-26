@@ -12,6 +12,7 @@ use File::Glob qw(bsd_glob);
 use File::Basename qw(dirname basename);
 use File::Find qw(find);
 use Cwd qw(getcwd chdir realpath);
+use Encode qw(decode encode FB_PERLQQ);
 use POSIX qw(strftime);
 use sort 'stable';
 
@@ -357,6 +358,13 @@ sub read_cwd_cmd_no_check_exit {
 sub format_url {
   my ($url) = @_;
   "\033[4;34m$url\033[0m"
+}
+
+sub escape_terminal_controls {
+  my ($text) = @_;
+  my $display_text = decode('UTF-8', $text, FB_PERLQQ);
+  $display_text =~ s/(\p{Cc})/sprintf '\\x%02X', ord($1)/ge;
+  return encode('UTF-8', $display_text);
 }
 
 sub note {
@@ -1089,7 +1097,7 @@ sub fresh_show {
     my @paths = get_entry_paths($entry, $prefix);
     foreach my $path (@paths) {
       my $url = source_file_url($entry, $path);
-      print "<${\format_url($url)}>\n";
+      print "<${\format_url(escape_terminal_controls($url))}>\n";
     }
 
     $count++;

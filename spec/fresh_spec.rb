@@ -1944,6 +1944,16 @@ describe 'fresh' do
       EOF
     end
 
+    it 'shows filename control characters as visible escapes' do
+      rc 'fresh reports/*'
+      touch fresh_local_path + "reports/café\tpart\ntwo\u0085.txt"
+
+      run_fresh command: 'show', success: <<-EOF.strip_heredoc
+        fresh reports/\\*
+        <#{format_url fresh_local_path + 'reports/café\x09part\x0Atwo\x85.txt'}>
+      EOF
+    end
+
     it 'shows git urls for non github repos' do
       rc 'fresh git://example.com/one/two.git file'
       stub_git
